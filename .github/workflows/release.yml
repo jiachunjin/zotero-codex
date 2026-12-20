@@ -1,0 +1,56 @@
+name: Test, build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: node test.cjs
+      - run: python3 test_release.py
+      - run: python3 build.py --release
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'jiachunjin/zotero-codex'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: codex-reader-release
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check tag and package update
+        run: python3 build.py --release --tag "$GITHUB_REF_NAME"
+      - name: Publish both assets together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft == false and .prerelease == false)][0].tag_name // ""')
+          if [[ -n "$latest" ]]; then
+            python3 - "$latest" "$GITHUB_REF_NAME" <<'PY'
+          import sys
+          def version(tag):
+              return tuple(map(int, tag.removeprefix("v").split(".")))
+          if version(sys.argv[1]) >= version(sys.argv[2]):
+              sys.exit("Refusing to replace or roll back the latest release")
+          PY
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/*.xpi dist/updates.json \
+            --verify-tag --latest --title "Codex Reader $GITHUB_REF_NAME" \
+            --notes "下载下方 .xpi 文件，在 Zotero 10 的「工具 → 插件」中选择从文件安装。1.9.1 及更早版本需要手动升级一次。updates.json 供 Zotero 检查更新使用。"

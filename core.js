@@ -296,7 +296,7 @@ function eventReader(job,prompt,send,finish) {
   return {
     start() {
       send({id:1,method:"initialize",params:{
-        clientInfo:{name:"zotero_codex_reader",title:"Codex Reader",version:"1.9.1"},
+        clientInfo:{name:"zotero_codex_reader",title:"Codex Reader",version:"__PLUGIN_VERSION__"},
         capabilities:{experimentalApi:true}
       }});
     },

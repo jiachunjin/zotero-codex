@@ -1,13 +1,13 @@
 {
   "manifest_version": 2,
   "name": "Codex Reader",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "description": "在 Zotero 阅读器侧栏与 Codex 对话，选中原文即可附上带页码的引用。",
   "author": "Codex Reader",
   "applications": {
     "zotero": {
       "id": "codex-reader@local.zotero",
-      "update_url": "https://codex-reader.invalid/updates.json",
+      "update_url": "https://github.com/jiachunjin/zotero-codex/releases/latest/download/updates.json",
       "strict_min_version": "10.0",
       "strict_max_version": "10.*"
     }

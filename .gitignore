@@ -1,0 +1,16 @@
+# Local build products
+/dist/
+*.xpi
+*.zip
+*.log
+__pycache__/
+.DS_Store
+
+# Private settings and Zotero test profiles
+.env*
+/profile/
+/data/
+/history/
+/codex-reader/
+*.sqlite*
+*.pdf
