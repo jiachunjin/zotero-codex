@@ -1,46 +1,71 @@
 # Codex Reader for Zotero
 
-在 Zotero 里边读论文，边和 Codex 对话。选中 PDF 里的句子，按 **⌘L** 加入带页码的引用，回答中点击页码即可回到原文。
+**English** · [简体中文](README.zh-CN.md)　|　[Download the plugin](https://github.com/jiachunjin/zotero-codex/releases/latest) · [Report an issue](https://github.com/jiachunjin/zotero-codex/issues)
 
-[下载安装包](https://github.com/jiachunjin/zotero-codex/releases/latest) · [使用指南](GUIDE.md) · [反馈问题](https://github.com/jiachunjin/zotero-codex/issues)
+Read a paper and ask Codex about it in the same Zotero tab. **Select a passage and press ⌘L** to attach it to your question. Click a citation in the answer to jump back to the PDF.
 
-这是独立开发的第三方插件，面向 **macOS 和 Zotero 10**。已测试 Zotero 10.0.11。需要可用的 Codex 登录和网络连接，插件不包含账号或模型额度。
+![Zotero showing a highlighted passage and two charts on the left. Codex compares accuracy and latency in a table with clickable citations on the right.](docs/images/reader.png)
 
-## 安装与更新
+*Why stop at eight passages when sixteen are more accurate? In this demo, the extra percentage point of accuracy costs 155 ms and breaks the paper’s latency budget. The screenshots show Codex Reader running in Zotero with an illustrative PDF.*
 
-1. 在 [Releases](https://github.com/jiachunjin/zotero-codex/releases/latest) 的 Assets 下下载文件名以 `.xpi` 结尾的安装包，无需解压。
-2. 打开 Zotero → 工具 → 插件，点击齿轮 → 从文件安装插件，选择刚下载的文件并确认。
-3. 插件优先查找 ChatGPT.app 内置的 Codex，再查找 Homebrew 的 Codex。若本机已有 CLI，可运行 `codex login status` 检查登录状态，按需执行 `codex login`。
-4. 打开 PDF，按 ⌘L。若工具栏未显示 Codex，重新打开 PDF 标签页或重启 Zotero。
+## Install on macOS
 
-**从 1.9.1 或更早的本地版升级**，请手动安装一次 1.9.2 或更新版本。插件 ID 和历史目录保持不变。此后 Zotero 可通过 [更新清单](https://github.com/jiachunjin/zotero-codex/releases/latest/download/updates.json) 检查新版本，是否自动安装取决于 Zotero 的插件更新设置。
+You need **Zotero 10**, an internet connection and a signed-in Codex CLI. This independent plugin was tested on Zotero 10.0.11. It uses your own Codex account.
 
-## 第一次提问
+1. Download the **`.xpi`** file from [the latest release](https://github.com/jiachunjin/zotero-codex/releases/latest). Keep the file as downloaded.
+2. In Zotero, open **Tools → Plugins**, click the gear icon and choose **Install Plugin From File…**. Select the `.xpi` and confirm.
+3. Open a PDF and press **⌘L**. If the Codex button is missing, reopen the PDF tab or restart Zotero.
 
-分别选中论文的训练目标和消融实验，选好每段后按一次 ⌘L。在输入框里问「哪项实验最能支持这个训练目标？请给出原文页码。」引用卡片可在发送前移除。
+The sidebar currently uses Chinese labels and defaults to Chinese replies. Add **“Answer in English”** to your question for English responses.
 
-| 操作 | 快捷键或入口 |
+## Try it on a paper
+
+**Start with a passage.** Select text and press ⌘L. Repeat to compare multiple passages, then press Enter to send. A reference like `[1]` leads to your selection. A page citation like `[p.1]` opens that PDF page.
+
+![A sentence selected in the PDF appears above the question as a removable reference with its page number.](docs/images/selection.png)
+
+**Ask about a figure.** Turn on **图表** (figures) and click **＋ 当前页** (current page) to include the page image. You can also paste a screenshot with ⌘V. Try asking *“Which result in Figure 1 supports the highlighted claim? Show the calculation and cite the page. Answer in English.”*
+
+| Check the math | Resume a conversation |
 | --- | --- |
-| 加入选段，未选文字时切换侧栏 | ⌘L |
-| 只切换侧栏 | ⇧⌘L |
-| 粘贴图片 | ⌘V |
-| 发送、换行 | Enter、Shift + Enter |
-| 缩放侧栏、恢复默认 | 在侧栏内按 ⌘+、⌘−、⌘0 |
-| 调整宽度 | 拖动侧栏左边缘 |
-| 查看或重命名本篇对话 | 左上角 ☰，点击铅笔编辑 |
-| 选择模型、推理强度和 Fast | 输入框下方 |
+| ![A rendered equation showing how latency rose from 190 to 345 ms.](docs/images/equation.png) | ![History menu with three named conversations for the same PDF.](docs/images/history.png) |
+| Answers stream into the sidebar with KaTeX equations, tables and code blocks. | Open **☰** to resume a chat for this PDF. Use the pencil to rename it or **＋** to start a new one. |
 
-支持流式回答、Markdown 表格、KaTeX 公式、图表与截图、按附件保存历史对话。详见[使用指南](GUIDE.md)。
+## What gets sent to Codex?
 
-## 数据和权限
+**By default, Codex receives the extractable text of the whole PDF**, even when you select just one sentence. The selection tells Codex where to focus. Requests can also include the title, relevant page images, pasted screenshots, references and recent messages. Only send material you have permission to share.
 
-- **发送前请确认论文可交给 Codex 处理。** 默认发送当前论文可提取的全文、相关页图、提问、引用、粘贴的图片及近期对话。切换至「仅手动引用」并关闭「图表」可缩小范围。要排除旧对话，请点击 ＋ 新建聊天。
-- 对话历史以明文保存在本机 Zotero 配置目录的 `codex-reader/history/` 下，按附件区分。自动拟题默认开启，会额外发送一小段问答并消耗模型额度，可在历史列表关闭。
-- 插件调用本机 Codex，可联网搜索并使用已配置的工具。请核对权限请求。反馈问题时请移除未公开论文、私人聊天内容和登录信息。
+- **Limit the context.** Click **整篇论文** (whole paper) to switch to **仅手动引用** (manual references only). Turn off **图表** to exclude PDF images. Remove any pasted images and start a new chat to exclude earlier messages.
+- **History stays on this device.** The plugin saves chats as plain text under `codex-reader/history/` in your Zotero profile, separately for each attachment. It does not save the image files in chat history. Automatic titles use a short extra Codex request. You can turn off **自动拟题** in the history menu.
+- **Review tool requests.** Codex can search the web and use tools configured on your Mac. Check permission prompts and verify important claims against the linked pages.
 
-## 本地构建
+## Controls
 
-使用 Python 3.9+ 和 Node.js 22+，无需安装 npm 包。以下测试不需要 Codex 登录，也不会发送论文。
+| Action | Shortcut or control |
+| --- | --- |
+| Attach selected text, or toggle the sidebar without a new selection | ⌘L |
+| Toggle the sidebar regardless of selection | ⇧⌘L |
+| Send a question / insert a line break | Enter / Shift + Enter |
+| Paste an image | ⌘V in the question box |
+| Zoom in / out / reset | ⌘+ / ⌘− / ⌘0 with focus in the sidebar |
+| Resize the sidebar | Drag its left edge |
+| Change model, reasoning effort or Fast mode | Controls below the question box |
+
+<details>
+<summary><strong>Sign-in, updates and troubleshooting</strong></summary>
+
+The plugin checks for the CLI bundled with ChatGPT.app and common local installations. If you use a standalone CLI, run `codex login status` in Terminal and sign in with `codex login` if needed.
+
+If you installed a local build of 1.9.1 or earlier, manually install 1.9.2 or later once. Your existing chats stay in place. Zotero can then check the [update feed](https://github.com/jiachunjin/zotero-codex/releases/latest/download/updates.json) according to your plugin update settings.
+
+For more detail, see the [Chinese user guide](GUIDE.md). Remove private documents, messages and credentials before [reporting a problem](https://github.com/jiachunjin/zotero-codex/issues).
+
+</details>
+
+<details>
+<summary><strong>Build, test and release</strong></summary>
+
+Use Python 3.9+ and Node.js 22+. Tests run offline without a Codex account. No npm install is required.
 
 ```sh
 node test.cjs
@@ -48,11 +73,9 @@ python3 test_release.py
 python3 build.py --release
 ```
 
-构建产物为 `dist/Codex-Reader-<版本>.xpi` 和 `dist/updates.json`。运行 `python3 build.py` 可只在当前目录生成安装包。阅读器选区、页面和窗口依赖 Zotero 内部接口，升级 Zotero 大版本时需要在实际阅读器中复测。
+The build writes the XPI and `updates.json` to `dist/`. Run `python3 build.py` to build only the XPI in the current directory. The reader uses internal Zotero APIs, so test in Zotero before changing the supported major version.
 
-## 维护与发布
-
-主分支和拉取请求会触发测试与构建。发布时修改 `plugin/manifest.json` 的 `version`，使用递增的三段数字版本。提交到 main 后再推送与版本一致的标签。
+[GitHub Actions](.github/workflows/release.yml) tests pull requests and pushes to `main`. To release, increment `version` in `plugin/manifest.json`, commit the change, push `main` and then push the matching tag separately.
 
 ```sh
 git push origin main
@@ -61,8 +84,8 @@ git tag "v$version"
 git push origin "v$version"
 ```
 
-[GitHub Actions](.github/workflows/release.yml) 验证版本并发布 XPI 和含 SHA-256 校验值的更新清单。请勿覆盖已发布的标签或替换附件。自行分发分支版本前，请更换插件 ID 和更新地址，并同步修改构建、测试和发布配置，避免接收本仓库的更新。
+The release job publishes the XPI and an update manifest with its SHA-256 digest. Keep published tags and assets unchanged. For a separately distributed fork, change the plugin ID, update URL, build checks, tests and workflow to point to your own releases.
 
-## 内置组件
+Bundled dependencies include [markdown-it 14.3.4](vendor/markdown-it.LICENSE) and [KaTeX 0.16.47](vendor/katex.LICENSE) with 20 WOFF2 fonts. Both libraries use the MIT license.
 
-离线打包 markdown-it 14.3.4 和 KaTeX 0.16.47（含排版样式和 20 个 WOFF2 字体文件），均为 MIT 许可，许可证随源码和插件一起提供。运行时无需安装 npm 包。
+</details>

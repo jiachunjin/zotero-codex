@@ -1,6 +1,6 @@
 # Codex Reader 使用指南
 
-[返回项目首页](README.md)
+[返回中文首页](README.zh-CN.md) · [English](README.md)
 
 ## 公式字体
 
